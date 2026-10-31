@@ -1,4 +1,6 @@
-import { INestApplication } from '@nestjs/common';
+import { Body, Controller, INestApplication, Module, Param, Post } from '@nestjs/common';
+import { IsNumber, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
 import request from 'supertest';
 import createJWKSMock, { JWKSMock } from 'mock-jwks';
 import { setupServer, SetupServer } from 'msw/node';
@@ -10,6 +12,29 @@ const AUTH_DOMAIN = 'https://auth.stack.local';
 const ISSUER = `${AUTH_DOMAIN}/`;
 const AUDIENCE = 'dismissible-api';
 const ORIGIN = 'https://app.example.com';
+
+class ProbeDto {
+  @IsString()
+  public readonly name!: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  public readonly count!: number;
+}
+
+/**
+ * Reports the arguments that the validation pipe hands to a controller.
+ */
+@Controller('probe')
+class ProbeController {
+  @Post(':id')
+  probe(@Param('id') id: number, @Body() body: ProbeDto) {
+    return { idType: typeof id, isDto: body instanceof ProbeDto, body };
+  }
+}
+
+@Module({ controllers: [ProbeController] })
+class ProbeModule {}
 
 const STORAGE_TYPES = STORAGE_BACKENDS.map(([storage]) => storage);
 
@@ -277,6 +302,49 @@ describe('HTTP settings', () => {
         .post('/v1/users/user/items')
         .send({ items: ['item'], unknown: true })
         .expect(201);
+    });
+
+    describe('arguments passed to controllers', () => {
+      const probe = async (env: NodeJS.ProcessEnv) => {
+        app = await createStackApp(
+          'memory',
+          'none',
+          { DISMISSIBLE_VALIDATION_FORBID_NON_WHITELISTED: 'false', ...env },
+          { imports: [{ module: ProbeModule }] },
+        );
+
+        const response = await request(app.getHttpServer())
+          .post('/probe/5')
+          .send({ name: 'probe', count: '3', unknown: true })
+          .expect(201);
+        return response.body;
+      };
+
+      it('should strip unknown properties when whitelisting', async () => {
+        const { body } = await probe({ DISMISSIBLE_VALIDATION_WHITELIST: 'true' });
+
+        expect(body).toEqual({ name: 'probe', count: 3 });
+      });
+
+      it('should keep unknown properties when not whitelisting', async () => {
+        const { body } = await probe({ DISMISSIBLE_VALIDATION_WHITELIST: 'false' });
+
+        expect(body).toMatchObject({ name: 'probe', unknown: true });
+      });
+
+      it('should pass DTO instances and converted values when transforming', async () => {
+        const result = await probe({ DISMISSIBLE_VALIDATION_TRANSFORM: 'true' });
+
+        expect(result.isDto).toBe(true);
+        expect(result.idType).toBe('number');
+      });
+
+      it('should pass plain objects and raw values when not transforming', async () => {
+        const result = await probe({ DISMISSIBLE_VALIDATION_TRANSFORM: 'false' });
+
+        expect(result.isDto).toBe(false);
+        expect(result.idType).toBe('string');
+      });
     });
   });
 });

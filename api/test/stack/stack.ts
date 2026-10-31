@@ -9,6 +9,7 @@ import { MemoryStorageAdapter } from '@dismissible/nestjs-storage';
 import { NullCacheAdapter } from '@dismissible/nestjs-cache';
 import { MemoryCacheAdapter } from '@dismissible/nestjs-memory-cache';
 import { RedisCacheAdapter } from '@dismissible/nestjs-redis-cache';
+import { AppModuleOptions } from '../../src/app.module';
 import { createTestApp } from '../../src/app-test.factory';
 
 /**
@@ -46,6 +47,7 @@ export async function createStackApp(
   storage: StorageBackend,
   cache: CacheBackend,
   env: NodeJS.ProcessEnv = {},
+  moduleOptions: AppModuleOptions = {},
 ): Promise<INestApplication> {
   const originalEnv = process.env;
   process.env = {
@@ -58,7 +60,11 @@ export async function createStackApp(
 
   try {
     return await createTestApp({
-      moduleOptions: { configPath: join(__dirname, '../../config'), logger: NullLogger },
+      moduleOptions: {
+        configPath: join(__dirname, '../../config'),
+        logger: NullLogger,
+        ...moduleOptions,
+      },
     });
   } finally {
     process.env = originalEnv;
