@@ -1,3 +1,4 @@
+import { AddressInfo, createServer } from 'net';
 import { join } from 'path';
 import { IsDefined, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -16,6 +17,15 @@ import { StorageConfig, StorageType } from '../../src/storage/storage.config';
 const switchConfigPath = join(__dirname, '../config/backend-switch');
 const validationConfigPath = join(__dirname, '../config/backend-validation');
 const cacheMemoryConfigPath = join(__dirname, '../config/cache-memory');
+const shippedConfigPath = join(__dirname, '../../config');
+
+async function findFreePort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
 
 class CustomFeatureConfig {
   @IsDefined()
@@ -132,6 +142,21 @@ describe('DismissibleNestFactory', () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as { data: { itemId: string } };
     expect(body.data.itemId).toBe('factory-item');
+  });
+
+  it('should listen on the port from the environment with the shipped config', async () => {
+    const port = await findFreePort();
+    process.env.DISMISSIBLE_PORT = String(port);
+    process.env.DISMISSIBLE_CORS_ORIGINS = 'http://localhost:3000';
+
+    app = await DismissibleNestFactory.create({
+      configPath: shippedConfigPath,
+      logger: NullLogger,
+    });
+    await app.start();
+
+    const response = await fetch(`http://localhost:${port}/health`);
+    expect(response.status).toBe(200);
   });
 
   it('should reject invalid settings of the selected backend', async () => {
