@@ -102,7 +102,7 @@ describe.each(BACKEND_COMBINATIONS)(
       }
     });
 
-    it('should accept concurrent batch requests for the same new items', async () => {
+    it('should return the persisted items to concurrent batch requests', async () => {
       const items = [itemId, uniqueId('item')];
 
       const responses = await Promise.all(
@@ -112,8 +112,55 @@ describe.each(BACKEND_COMBINATIONS)(
       );
 
       expect(responses.map(({ status }) => status)).toEqual(Array(CONCURRENT_REQUESTS).fill(201));
+      const stored = await storageAdapter.getMany(userId, items);
+      expect(stored.size).toBe(items.length);
       for (const response of responses) {
-        expect(response.body.data).toHaveLength(2);
+        expect(response.body.data).toHaveLength(items.length);
+        for (const item of response.body.data) {
+          expect(item.createdAt).toBe(stored.get(item.itemId)?.createdAt.toISOString());
+        }
+      }
+      if (cache !== 'none') {
+        const cached = await cacheAdapter.getMany(userId, items);
+        for (const id of items) {
+          expect(cached.get(id)?.createdAt).toEqual(stored.get(id)?.createdAt);
+        }
+      }
+    });
+
+    it('should keep an already dismissed winner of a batch create race', async () => {
+      const newItemId = uniqueId('item');
+      const winner = {
+        id: itemId,
+        userId,
+        createdAt: new Date('2024-01-15T09:00:00.000Z'),
+        dismissedAt: new Date('2024-01-15T09:30:00.000Z'),
+      };
+      await storageAdapter.create(winner);
+      // The request read storage just before the winner was written
+      jest.spyOn(storageAdapter, 'getMany').mockResolvedValueOnce(new Map());
+
+      const response = await request(app.getHttpServer())
+        .post(`/v1/users/${userId}/items`)
+        .send({ items: [itemId, newItemId] })
+        .expect(201);
+
+      const returned = new Map(
+        response.body.data.map((item: { itemId: string }) => [item.itemId, item]),
+      );
+      expect(returned.get(itemId)).toMatchObject({
+        createdAt: winner.createdAt.toISOString(),
+        dismissedAt: winner.dismissedAt.toISOString(),
+      });
+      expect(returned.get(newItemId)).not.toHaveProperty('dismissedAt');
+
+      const stored = await storageAdapter.get(userId, itemId);
+      expect(stored?.createdAt).toEqual(winner.createdAt);
+      expect(stored?.dismissedAt).toEqual(winner.dismissedAt);
+      if (cache !== 'none') {
+        const cached = await cacheAdapter.get(userId, itemId);
+        expect(cached?.createdAt).toEqual(winner.createdAt);
+        expect(cached?.dismissedAt).toEqual(winner.dismissedAt);
       }
     });
 
@@ -167,3 +214,62 @@ describe.each(BACKEND_COMBINATIONS)(
     });
   },
 );
+
+describe.each(STORAGE_BACKENDS)('Storage conflicts with storage=%s', (storage) => {
+  let app: INestApplication;
+  let storageAdapter: IDismissibleStorage;
+
+  beforeAll(async () => {
+    app = await createStackApp(storage, 'none');
+    storageAdapter = app.get(DISMISSIBLE_STORAGE_ADAPTER);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const candidate = (userId: string, id: string) => ({
+    id,
+    userId,
+    createdAt: new Date('2024-01-15T10:30:00.000Z'),
+  });
+
+  it('should return the stored item when creating one that already exists', async () => {
+    const item = candidate(uniqueId('user'), uniqueId('item'));
+    const winner = {
+      ...item,
+      createdAt: new Date('2024-01-15T09:00:00.000Z'),
+      dismissedAt: new Date('2024-01-15T09:30:00.000Z'),
+    };
+    await storageAdapter.create(winner);
+
+    const result = await storageAdapter.create(item);
+
+    expect(result).toMatchObject(winner);
+    expect(await storageAdapter.get(item.userId, item.id)).toMatchObject(winner);
+  });
+
+  it('should keep users apart when a batch overlaps on item ids', async () => {
+    const [existingUser, newUser, sharedId] = [
+      uniqueId('user'),
+      uniqueId('user'),
+      uniqueId('item'),
+    ];
+    const winner = {
+      ...candidate(existingUser, sharedId),
+      createdAt: new Date('2024-01-15T09:00:00.000Z'),
+      dismissedAt: new Date('2024-01-15T09:30:00.000Z'),
+    };
+    await storageAdapter.create(winner);
+
+    const created = candidate(newUser, sharedId);
+    const result = await storageAdapter.createMany([created, candidate(existingUser, sharedId)]);
+
+    expect(result[0]).toMatchObject({ userId: newUser, createdAt: created.createdAt });
+    expect(result[0].dismissedAt).toBeFalsy();
+    expect(result[1]).toMatchObject(winner);
+    expect(await storageAdapter.get(newUser, sharedId)).toMatchObject({
+      createdAt: created.createdAt,
+    });
+  });
+});
