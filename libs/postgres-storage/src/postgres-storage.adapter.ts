@@ -96,11 +96,11 @@ export class PostgresStorageAdapter implements IDismissibleStorage {
     }
 
     // A concurrent request created some of the items first, so those stored items win
-    const stored = await this.getMany(
-      items[0].userId,
-      items.map((item) => item.id),
-    );
-    return items.map((item) => stored.get(item.id) ?? item);
+    const rows = await this.prisma.dismissibleItem.findMany({
+      where: { OR: items.map(({ userId, id }) => ({ userId, id })) },
+    });
+    const stored = new Map(rows.map((row) => [this.createKey(row), this.mapToDto(row)]));
+    return items.map((item) => stored.get(this.createKey(item)) ?? item);
   }
 
   async update(item: DismissibleItemDto): Promise<DismissibleItemDto> {
@@ -137,6 +137,10 @@ export class PostgresStorageAdapter implements IDismissibleStorage {
   async deleteAll(): Promise<void> {
     this.logger.debug('PostgreSQL storage deleteAll');
     await this.prisma.dismissibleItem.deleteMany({});
+  }
+
+  private createKey(item: { userId: string; id: string }): string {
+    return JSON.stringify([item.userId, item.id]);
   }
 
   /**

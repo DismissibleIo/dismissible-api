@@ -287,6 +287,36 @@ describe('PostgresStorageAdapter', () => {
       expect(result.map((item) => item.createdAt)).toEqual([storedCreatedAt, items[1].createdAt]);
     });
 
+    it('should recover stored items by both user and item id, in input order', async () => {
+      const createdAt = new Date('2024-01-15T10:30:00.000Z');
+      const storedCreatedAt = new Date('2024-01-15T09:00:00.000Z');
+      const dismissedAt = new Date('2024-01-15T09:30:00.000Z');
+      const items: DismissibleItemDto[] = [
+        { id: 'shared', userId: 'user-b', createdAt },
+        { id: 'shared', userId: 'user-a', createdAt },
+      ];
+      mockDismissibleItem.createMany.mockResolvedValue({ count: 1 });
+      mockDismissibleItem.findMany.mockResolvedValue([
+        { id: 'shared', userId: 'user-a', createdAt: storedCreatedAt, dismissedAt },
+        { id: 'shared', userId: 'user-b', createdAt, dismissedAt: null },
+      ]);
+
+      const result = await adapter.createMany(items);
+
+      expect(mockDismissibleItem.findMany).toHaveBeenCalledWith({
+        where: {
+          OR: [
+            { userId: 'user-b', id: 'shared' },
+            { userId: 'user-a', id: 'shared' },
+          ],
+        },
+      });
+      expect(result).toEqual([
+        { id: 'shared', userId: 'user-b', createdAt, dismissedAt: undefined },
+        { id: 'shared', userId: 'user-a', createdAt: storedCreatedAt, dismissedAt },
+      ]);
+    });
+
     it('should return empty array when creating empty array', async () => {
       const result = await adapter.createMany([]);
 
