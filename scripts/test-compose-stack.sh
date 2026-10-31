@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the API image in Docker Compose against every storage and cache combination.
 # Each combination goes through the item lifecycle and a short performance test.
+# A final run checks that the entrypoint honours a custom port and disabled storage setup.
 #
 # Usage:
 #   ./scripts/test-compose-stack.sh
@@ -67,6 +68,34 @@ for storage in memory postgres dynamodb; do
       npm run --silent test:perf | grep -E 'Phase:|Average:.*req/s|Errors:  |Timeouts:|Non-2xx:|completed'
   done
 done
+
+echo ""
+echo "=== custom port with storage setup disabled"
+
+SETUP_DISABLED_PORT=3055
+SETUP_DISABLED_DB=setup_disabled
+"${COMPOSE[@]}" stop dismissible-api
+"${COMPOSE[@]}" exec -T dismissible-postgres createdb -U postgres "$SETUP_DISABLED_DB"
+setup_disabled_container=$(
+  DISMISSIBLE_STORAGE_TYPE=postgres "${COMPOSE[@]}" run -d --no-deps \
+    -p "$SETUP_DISABLED_PORT:$SETUP_DISABLED_PORT" \
+    -e DISMISSIBLE_PORT="$SETUP_DISABLED_PORT" \
+    -e DISMISSIBLE_STORAGE_RUN_SETUP=false \
+    -e DISMISSIBLE_STORAGE_POSTGRES_CONNECTION_STRING="postgresql://postgres:postgres@dismissible-postgres:5432/$SETUP_DISABLED_DB" \
+    dismissible-api
+)
+API_URL="http://localhost:$SETUP_DISABLED_PORT"
+wait_for_api
+echo "✓ Listening on the port from DISMISSIBLE_PORT"
+
+if docker logs "$setup_disabled_container" 2>&1 | grep -q "Running database migrations"; then
+  echo "✗ Migrations ran with DISMISSIBLE_STORAGE_RUN_SETUP=false"
+  exit 1
+fi
+# No migrations means the item table does not exist in the new database
+expect_status 500 GET "/v1/users/compose-user/items/setup-disabled"
+echo "✓ Storage setup skipped"
+docker rm -f "$setup_disabled_container" >/dev/null
 
 echo ""
 echo "✓ Compose stack test passed!"
