@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { unmarshall } from '@aws-sdk/util-dynamodb';
 import {
   GetCommand,
   PutCommand,
@@ -98,21 +99,23 @@ export class DynamoDBClientService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Creates the item unless it already exists.
-   * @returns Whether the item was created
+   * @returns The stored item if it already exists, otherwise null
    */
-  async create(item: Record<string, any>): Promise<boolean> {
+  async create(item: Record<string, any>): Promise<Record<string, any> | null> {
     try {
       await this.documentClient.send(
         new PutCommand({
           TableName: this.config.tableName,
           Item: item,
           ConditionExpression: 'attribute_not_exists(id)',
+          // Returned atomically with the failed write, unlike a follow-up read which could miss it
+          ReturnValuesOnConditionCheckFailure: 'ALL_OLD',
         }),
       );
-      return true;
+      return null;
     } catch (error) {
-      if (error instanceof ConditionalCheckFailedException) {
-        return false;
+      if (error instanceof ConditionalCheckFailedException && error.Item) {
+        return unmarshall(error.Item);
       }
       throw error;
     }

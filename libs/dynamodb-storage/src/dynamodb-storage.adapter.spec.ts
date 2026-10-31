@@ -65,7 +65,7 @@ describe('DynamoDBStorageAdapter', () => {
         userId: 'user-123',
         createdAt: new Date('2024-01-15T10:30:00.000Z'),
       };
-      mockDynamoDBClientService.create.mockResolvedValue(true);
+      mockDynamoDBClientService.create.mockResolvedValue(null);
 
       const result = await adapter.create(item);
 
@@ -90,8 +90,7 @@ describe('DynamoDBStorageAdapter', () => {
         userId: 'user-123',
         createdAt: new Date('2024-01-15T10:30:00.000Z'),
       };
-      mockDynamoDBClientService.create.mockResolvedValue(false);
-      mockDynamoDBClientService.get.mockResolvedValue({
+      mockDynamoDBClientService.create.mockResolvedValue({
         id: 'item-456',
         userId: 'user-123',
         createdAt: '2024-01-15T09:00:00.000Z',
@@ -102,6 +101,25 @@ describe('DynamoDBStorageAdapter', () => {
 
       expect(result.createdAt).toEqual(new Date('2024-01-15T09:00:00.000Z'));
       expect(result.dismissedAt).toEqual(new Date('2024-01-15T09:30:00.000Z'));
+    });
+
+    it('should not depend on a read that could miss the stored item', async () => {
+      mockDynamoDBClientService.create.mockResolvedValue({
+        id: 'item-456',
+        userId: 'user-123',
+        createdAt: '2024-01-15T09:00:00.000Z',
+        dismissedAt: null,
+      });
+      mockDynamoDBClientService.get.mockResolvedValue(null);
+
+      const result = await adapter.create({
+        id: 'item-456',
+        userId: 'user-123',
+        createdAt: new Date('2024-01-15T10:30:00.000Z'),
+      });
+
+      expect(result.createdAt).toEqual(new Date('2024-01-15T09:00:00.000Z'));
+      expect(mockDynamoDBClientService.get).not.toHaveBeenCalled();
     });
   });
 
@@ -236,7 +254,7 @@ describe('DynamoDBStorageAdapter', () => {
           createdAt: new Date('2024-01-15T10:30:00.000Z'),
         },
       ];
-      mockDynamoDBClientService.create.mockResolvedValue(true);
+      mockDynamoDBClientService.create.mockResolvedValue(null);
 
       const result = await adapter.createMany(items);
 

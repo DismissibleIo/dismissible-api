@@ -48,19 +48,15 @@ export class DynamoDBStorageAdapter implements IDismissibleStorage {
   async create(item: DismissibleItemDto): Promise<DismissibleItemDto> {
     this.logger.debug('DynamoDB storage create', { userId: item.userId, itemId: item.id });
 
-    const created = await this.dynamoDB.create({
+    const existing = await this.dynamoDB.create({
       userId: item.userId,
       id: item.id,
       createdAt: item.createdAt.toISOString(),
       dismissedAt: item.dismissedAt?.toISOString() ?? null,
     });
 
-    if (created) {
-      return item;
-    }
-
-    // A concurrent request created the item first, so the stored item wins
-    return (await this.get(item.userId, item.id)) ?? item;
+    // A concurrent request may have created the item first, in which case the stored item wins
+    return existing ? this.mapToDto(existing) : item;
   }
 
   async createMany(items: DismissibleItemDto[]): Promise<DismissibleItemDto[]> {
