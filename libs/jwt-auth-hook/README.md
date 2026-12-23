@@ -96,7 +96,7 @@ export class AppModule {}
 | `jwksCacheDuration` | `number`   | No       | `600000`    | JWKS cache duration in milliseconds (10 minutes)                                            |
 | `requestTimeout`    | `number`   | No       | `30000`     | Request timeout in milliseconds (30 seconds)                                                |
 | `priority`          | `number`   | No       | `-100`      | Hook priority (lower numbers run first)                                                     |
-| `matchUserId`       | `boolean`  | No       | `true`      | Enable user ID matching against JWT claim                                                   |
+| `matchUserId`       | `boolean`  | No       | `true`      | Enable user ID matching against JWT claim. Tokens without the claim are rejected.           |
 | `userIdClaim`       | `string`   | No       | `'sub'`     | The JWT claim key to use for user ID matching                                               |
 | `userIdMatchType`   | `string`   | No       | `'exact'`   | Match method: `exact`, `substring`, or `regex`                                              |
 | `userIdMatchRegex`  | `string`   | No\*\*   | -           | Regex pattern for user ID matching (required when type is `regex`)                          |

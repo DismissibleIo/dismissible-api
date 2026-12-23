@@ -226,7 +226,7 @@ describe('JwtAuthHook', () => {
       expect(result.proceed).toBe(true);
     });
 
-    it('should proceed when JWT payload does not have sub claim and matchUserId is enabled', async () => {
+    it('should deny a JWT payload without the matching claim when matchUserId is enabled', async () => {
       const validationResult: IJwtValidationResult = {
         valid: true,
         payload: {
@@ -239,12 +239,12 @@ describe('JwtAuthHook', () => {
       const context = createMinimalContext({
         headers: { authorization: 'Bearer valid-token' },
       });
-      const result = await hook.onBeforeRequest(testItemId, testUserId, context);
-
-      expect(result.proceed).toBe(true);
+      await expect(hook.onBeforeRequest(testItemId, testUserId, context)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
-    it('should proceed when JWT payload is undefined and matchUserId is enabled', async () => {
+    it('should deny an undefined JWT payload when matchUserId is enabled', async () => {
       const validationResult: IJwtValidationResult = {
         valid: true,
       };
@@ -254,9 +254,9 @@ describe('JwtAuthHook', () => {
       const context = createMinimalContext({
         headers: { authorization: 'Bearer valid-token' },
       });
-      const result = await hook.onBeforeRequest(testItemId, testUserId, context);
-
-      expect(result.proceed).toBe(true);
+      await expect(hook.onBeforeRequest(testItemId, testUserId, context)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     describe('custom userIdClaim', () => {

@@ -207,6 +207,13 @@ describe('JWT settings', () => {
       await getAs(userId, tokenWith({ sub: userId, account: uniqueId('user') })).expect(403);
     });
 
+    it.each([undefined, '', 42])('should reject a missing or invalid claim (%s)', async (claim) => {
+      await boot({ DISMISSIBLE_JWT_AUTH_USER_ID_CLAIM: 'account' });
+      const userId = uniqueId('user');
+
+      await getAs(userId, tokenWith({ sub: userId, account: claim })).expect(403);
+    });
+
     it('should accept a user id contained in the claim with substring matching', async () => {
       await boot({ DISMISSIBLE_JWT_AUTH_USER_ID_MATCH_TYPE: 'substring' });
       const userId = uniqueId('user');
