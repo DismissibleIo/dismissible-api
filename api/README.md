@@ -126,11 +126,11 @@ Enable Swagger documentation by setting `DISMISSIBLE_SWAGGER_ENABLED=true` and v
 
 ### Core Settings
 
-| Variable                        | Description                                                               | Default    |
-| ------------------------------- | ------------------------------------------------------------------------- | ---------- |
-| `DISMISSIBLE_PORT`              | Port the API listens on                                                   | `3001`     |
-| `DISMISSIBLE_STORAGE_TYPE`      | Storage backend type eg. `postgres`, `dynamodb`, `memory`                 | `postgres` |
-| `DISMISSIBLE_STORAGE_RUN_SETUP` | Run database migrations on startup. Each storage type will have their own | `false`    |
+| Variable                        | Description                                                               | Default  |
+| ------------------------------- | ------------------------------------------------------------------------- | -------- |
+| `DISMISSIBLE_PORT`              | Port the API listens on                                                   | `3001`   |
+| `DISMISSIBLE_STORAGE_TYPE`      | Storage backend type eg. `postgres`, `dynamodb`, `memory`                 | `memory` |
+| `DISMISSIBLE_STORAGE_RUN_SETUP` | Run database migrations on startup. Each storage type will have their own | `false`  |
 
 ### Storage Settings
 
@@ -302,7 +302,7 @@ cors:
 
 storage:
   # postgres | dynamodb | memory
-  type: ${DISMISSIBLE_STORAGE_TYPE:-postgres}
+  type: ${DISMISSIBLE_STORAGE_TYPE:-memory}
   postgres:
     connectionString: ${DISMISSIBLE_STORAGE_POSTGRES_CONNECTION_STRING:-postgresql://postgres:postgres@localhost:5432/dismissible}
   dynamodb:

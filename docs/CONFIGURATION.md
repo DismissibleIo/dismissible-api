@@ -348,7 +348,7 @@ async function bootstrap() {
     hooks: [AuditHook],
     // Custom logger implementation
     logger: CustomLogger,
-    // Storage type override (defaults to DISMISSIBLE_STORAGE_TYPE env var)
+    // Storage type override (defaults to `storage.type` from the config file)
     // storage: 'postgres',
   });
   await app.start();
