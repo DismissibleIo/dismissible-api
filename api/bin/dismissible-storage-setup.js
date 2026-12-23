@@ -6,11 +6,11 @@ const storageType = process.env.DISMISSIBLE_STORAGE_TYPE || '';
 switch (storageType) {
   case 'postgres':
     console.log('Running Postgres storage setup...');
-    execSync('npx dismissible-prisma migrate deploy', { stdio: 'inherit' });
+    execSync('npx --no dismissible-prisma migrate deploy', { stdio: 'inherit' });
     break;
   case 'dynamodb':
     console.log('Running DynamoDB storage setup...');
-    execSync('npx dismissible-dynamodb-setup', { stdio: 'inherit' });
+    execSync('npx --no dismissible-dynamodb-setup', { stdio: 'inherit' });
     break;
   case 'memory':
     console.log('No setup required for In Memory storage...');
