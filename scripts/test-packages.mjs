@@ -61,7 +61,10 @@ async function install(tarballs, project, packageName, extra = {}) {
       overrides: tarballs,
     }),
   );
-  await run('npm', ['install', '--no-audit', '--no-fund', '--prefer-offline'], { cwd });
+  const flags = ['--no-audit', '--no-fund', '--prefer-offline'];
+  await run('npm', ['install', ...flags], { cwd });
+  // A first install can add undeclared packages that `npm ci` leaves out, as on a consumer's deploy.
+  await run('npm', ['ci', ...flags], { cwd });
   return cwd;
 }
 
