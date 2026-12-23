@@ -497,19 +497,7 @@ DISMISSIBLE_STORAGE_POSTGRES_CONNECTION_STRING=postgresql://user:password@localh
 
 **CRITICAL**: You must initialize the database schema before starting your application. The storage adapter will fail if the database tables don't exist.
 
-#### Step 1: Generate Prisma Client
-
-First, generate the Prisma Client based on the schema:
-
-```bash
-# Using the CLI helper (recommended)
-npx dismissible-prisma generate
-
-# Or using Prisma directly
-npx prisma generate --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma
-```
-
-#### Step 2: Initialize the Database Schema
+#### Step 1: Initialize the Database Schema
 
 Choose the appropriate method based on your environment:
 
@@ -518,9 +506,6 @@ Choose the appropriate method based on your environment:
 ```bash
 # Create and apply initial migration
 npx dismissible-prisma migrate dev --name init
-
-# Or using Prisma directly
-npx prisma migrate dev --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma --name init
 ```
 
 This creates migration files in `node_modules/@dismissible/nestjs-postgres-storage/prisma/migrations/` and applies them to your database.
@@ -530,9 +515,6 @@ This creates migration files in `node_modules/@dismissible/nestjs-postgres-stora
 ```bash
 # Apply all pending migrations (idempotent, safe for production)
 npx dismissible-prisma migrate deploy
-
-# Or using Prisma directly
-npx prisma migrate deploy --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma
 ```
 
 **For Quick Development (Not for Production):**
@@ -544,7 +526,7 @@ npx dismissible-prisma db push
 
 > **Warning**: `db push` is for development only. It may cause data loss and doesn't create version-controlled migrations.
 
-#### Step 3: Verify Schema
+#### Step 2: Verify Schema
 
 After running migrations, verify the schema was created:
 
@@ -561,11 +543,10 @@ npx dismissible-prisma studio
 | `migrate dev`    | Create new migrations during development      | No (creates new migrations) |
 | `migrate deploy` | Apply existing migrations (production, CI/CD) | Yes (idempotent)            |
 | `db push`        | Quick schema sync (development only)          | No (may cause data loss)    |
-| `generate`       | Generate Prisma Client (required before use)  | Yes                         |
 
 > **Important**:
 >
-> - Always run `generate` before using the storage module
+> - The Prisma client is included in the package, so there is no `generate` step
 > - Run migrations **before** starting your NestJS application
 > - The storage adapter will fail at runtime if tables don't exist
 > - Migrations are idempotent - safe to run multiple times

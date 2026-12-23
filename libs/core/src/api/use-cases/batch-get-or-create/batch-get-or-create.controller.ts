@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Inject, UseFilters } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import {
   IDismissibleService,
   DISMISSIBLE_SERVICE,
@@ -17,7 +17,7 @@ import {
 } from '../../../response/response.service.interface';
 import { HttpExceptionFilter } from '../../../response/http-exception-filter';
 import { API_TAG_DISMISSIBLE } from '../api-tags.constants';
-import { UserId } from '../../validation';
+import { UserId, ApiUserIdParam } from '../../validation';
 
 /**
  * Route for batch operations (without itemId param).
@@ -45,11 +45,7 @@ export class BatchGetOrCreateController {
     description:
       'Retrieves existing dismissible items or creates new ones for the given item IDs. Returns all items in the order requested.',
   })
-  @ApiParam({
-    name: 'userId',
-    description: 'User identifier (max length: 64 characters)',
-    example: 'user-123',
-  })
+  @ApiUserIdParam()
   @ApiBody({
     type: BatchGetOrCreateRequestDto,
     description: 'Array of item IDs to get or create',

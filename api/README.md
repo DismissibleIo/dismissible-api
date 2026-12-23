@@ -507,25 +507,21 @@ See [docs/DOCKER.md](../docs/DOCKER.md) for complete deployment instructions.
 ### PostgreSQL Setup
 
 ```bash
-# Generate Prisma client
-npm run storage:init
-
 # Run migrations (development)
-npm run prisma:migrate:dev
+npx dismissible-prisma migrate dev
 
 # Deploy migrations (production)
-npm run prisma:migrate:deploy
+npx dismissible-prisma migrate deploy
 
 # Push schema (development only)
-npm run prisma:db:push
+npx dismissible-prisma db push
 ```
 
 ### DynamoDB Setup
 
 ```bash
 # Create the DynamoDB table
-npm run storage:init
-npm run dynamodb:setup
+npx dismissible-dynamodb-setup
 ```
 
 The DynamoDB table will be created with the following schema:

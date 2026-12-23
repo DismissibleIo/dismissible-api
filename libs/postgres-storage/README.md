@@ -34,11 +34,7 @@ This library provides a production-ready PostgreSQL storage adapter for the Dism
 npm install @dismissible/nestjs-postgres-storage
 ```
 
-You'll also need to install the peer dependencies:
-
-```bash
-npm install @dismissible/nestjs-storage @dismissible/nestjs-item @dismissible/nestjs-logger prisma
-```
+Prisma and the generated Prisma client are included, so you don't need to install `prisma` or run `prisma generate`.
 
 ## Prerequisites
 
@@ -59,15 +55,9 @@ DISMISSIBLE_STORAGE_POSTGRES_CONNECTION_STRING=postgresql://user:password@localh
 
 **CRITICAL**: You must initialize the database schema before using the storage module. The API will fail to start if the database tables don't exist.
 
-#### Option A: Using the CLI Tool (Recommended)
-
-The package includes a CLI helper that automatically uses the correct schema path:
+The package includes a CLI helper that uses the bundled Prisma version, schema and configuration:
 
 ```bash
-# Step 1: Generate Prisma Client (required before migrations)
-npx dismissible-prisma generate
-
-# Step 2: Initialize the database schema
 # For development (creates migration files):
 npx dismissible-prisma migrate dev --name init
 
@@ -75,29 +65,11 @@ npx dismissible-prisma migrate dev --name init
 npx dismissible-prisma migrate deploy
 ```
 
-#### Option B: Using Prisma Directly
-
-If you prefer using Prisma directly, specify the schema path:
-
-```bash
-# Generate Prisma client
-npx prisma generate --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma
-
-# For development: Create and apply migrations
-npx prisma migrate dev --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma --name init
-
-# For production: Apply existing migrations
-npx prisma migrate deploy --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma
-```
-
 #### Quick Development Setup (Not for Production)
 
 For rapid development, you can use `db push` (development only, may cause data loss):
 
 ```bash
-# Generate client
-npx dismissible-prisma generate
-
 # Push schema without migrations
 npx dismissible-prisma db push
 ```
@@ -107,7 +79,6 @@ npx dismissible-prisma db push
 > - `migrate dev` - Creates migration files and applies them (use when schema changes)
 > - `migrate deploy` - Applies existing migrations (use in production, CI/CD, or fresh database setup)
 > - `db push` - Syncs schema without migrations (development only, not version-controlled)
-> - `generate` - Generates Prisma Client (required before using the storage module)
 
 ### 3. Module Configuration
 
@@ -215,9 +186,6 @@ The service manages the Prisma client lifecycle:
 The package includes a CLI tool for Prisma operations:
 
 ```bash
-# Generate Prisma client
-npx dismissible-prisma generate
-
 # Run migrations
 npx dismissible-prisma migrate dev
 
@@ -232,15 +200,14 @@ The CLI automatically uses the bundled Prisma configuration, so you don't need t
 
 ## Prisma v7 Configuration
 
-This package is compatible with Prisma v7+ which uses a configuration file (`prisma.config.ts` or `prisma.config.mjs`) for datasource configuration.
+This package pins an exact Prisma v7 version, because its bundled client only works with the Prisma version that generated it. Prisma v7 uses a configuration file (`prisma.config.ts` or `prisma.config.mjs`) for datasource configuration.
 
 ### Zero-Config Approach (Recommended)
 
 Simply use the CLI tool - it handles all configuration automatically:
 
 ```bash
-npx dismissible-prisma migrate dev
-npx dismissible-prisma generate
+npx dismissible-prisma migrate deploy
 ```
 
 ### Custom Configuration
@@ -299,11 +266,7 @@ const config = createPrismaConfig();
 2. **Migrations**: Always use Prisma migrations in production. Run migrations before starting your application:
 
    ```bash
-   # Using the CLI helper (recommended)
    npx dismissible-prisma migrate deploy
-
-   # Or using Prisma directly
-   npx prisma migrate deploy --schema=node_modules/@dismissible/nestjs-postgres-storage/prisma/schema.prisma
    ```
 
    > **Critical**: The database schema must be initialized before your application starts. The storage adapter will fail if tables don't exist.
