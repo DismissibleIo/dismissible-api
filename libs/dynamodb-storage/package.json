@@ -9,9 +9,8 @@
   },
   "exports": {
     ".": {
-      "import": "./src/index.mjs",
-      "require": "./src/index.js",
-      "types": "./src/index.d.ts"
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
     }
   },
   "files": [
