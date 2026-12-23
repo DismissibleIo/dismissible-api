@@ -62,5 +62,8 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test published packages
+        run: npm run test:packages
+
       - name: Test
         run: npm run validate

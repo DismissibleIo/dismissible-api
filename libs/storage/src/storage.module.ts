@@ -1,5 +1,4 @@
 import { DynamicModule, Module, Type } from '@nestjs/common';
-import { DISMISSIBLE_STORAGE_ADAPTER } from './storage.interface';
 import { MemoryStorageModule } from './memory-storage.module';
 
 export type IDismissibleStorageModuleOptions = {
@@ -8,6 +7,6 @@ export type IDismissibleStorageModuleOptions = {
 
 @Module({
   imports: [MemoryStorageModule.forRoot()],
-  exports: [DISMISSIBLE_STORAGE_ADAPTER],
+  exports: [MemoryStorageModule],
 })
 export class StorageModule {}

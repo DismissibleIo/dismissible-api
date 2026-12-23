@@ -1,5 +1,5 @@
 import { Controller, Post, Inject, UseFilters } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import {
   IDismissibleService,
   DISMISSIBLE_SERVICE,
@@ -17,7 +17,7 @@ import {
 import { HttpExceptionFilter } from '../../../response/http-exception-filter';
 import { API_TAG_DISMISSIBLE } from '../api-tags.constants';
 import { DISMISSIBLE_DEFAULT_ROUTE } from '../../api.constants';
-import { UserId, ItemId } from '../../validation';
+import { UserId, ItemId, ApiUserIdParam, ApiItemIdParam } from '../../validation';
 
 /**
  * Controller for restore dismissible item operations.
@@ -39,16 +39,8 @@ export class RestoreController {
     summary: 'Restore a dismissed item',
     description: 'Restores a previously dismissed item.',
   })
-  @ApiParam({
-    name: 'userId',
-    description: 'User identifier (max length: 32 characters)',
-    example: 'user-123',
-  })
-  @ApiParam({
-    name: 'itemId',
-    description: 'Unique identifier for the dismissible item (max length: 32 characters)',
-    example: 'welcome-banner-v2',
-  })
+  @ApiUserIdParam()
+  @ApiItemIdParam()
   @ApiResponse({
     status: 200,
     description: 'The restored item',

@@ -26,6 +26,7 @@
     "test:e2e:api:dynamodb": "nx test-e2e:dynamodb api",
     "test:e2e:api:all": "nx test-e2e:all api",
     "test:e2e:lib:dismissible:all": "nx test-e2e:all dismissible",
+    "test:packages": "node scripts/test-packages.mjs",
     "test:perf": "ts-node api/scripts/performance-test.ts",
     "prettier": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml,mjs}\"",
     "prettier:fix": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml,mjs}\"",

@@ -23,10 +23,14 @@
     "lru-cache": "^10.4.3"
   },
   "peerDependencies": {
-    "@nestjs/common": "^10.0.0 || ^11.0.0"
+    "@nestjs/common": "^10.0.0 || ^11.0.0",
+    "class-validator": "^0.14.3"
   },
   "peerDependenciesMeta": {
     "@nestjs/common": {
+      "optional": false
+    },
+    "class-validator": {
       "optional": false
     }
   },
