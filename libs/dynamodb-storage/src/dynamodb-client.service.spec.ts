@@ -1,3 +1,4 @@
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { mock, Mock } from 'ts-jest-mocker';
 import { DynamoDBClientService } from './dynamodb-client.service';
 import { DynamoDBStorageConfig } from './dynamodb-storage.config';
@@ -103,7 +104,60 @@ describe('DynamoDBClientService', () => {
       const sendMock = jest.fn().mockResolvedValue({});
       (service as any).documentClient = { send: sendMock };
 
-      await expect(service.create({ userId: 'user-123', id: 'item-456' })).resolves.not.toThrow();
+      await expect(service.create({ userId: 'user-123', id: 'item-456' })).resolves.toBeNull();
+      expect(sendMock.mock.calls[0][0].input).toMatchObject({
+        ConditionExpression: 'attribute_not_exists(id)',
+        ReturnValuesOnConditionCheckFailure: 'ALL_OLD',
+      });
+    });
+
+    it('should return the stored item from the failed write', async () => {
+      const service = new DynamoDBClientService(mockConfig, mockLogger);
+
+      const sendMock = jest.fn().mockRejectedValue(
+        new ConditionalCheckFailedException({
+          message: 'exists',
+          $metadata: {},
+          Item: {
+            userId: { S: 'user-123' },
+            id: { S: 'item-456' },
+            dismissedAt: { NULL: true },
+          },
+        }),
+      );
+      (service as any).documentClient = { send: sendMock };
+
+      await expect(service.create({ userId: 'user-123', id: 'item-456' })).resolves.toEqual({
+        userId: 'user-123',
+        id: 'item-456',
+        dismissedAt: null,
+      });
+    });
+
+    it('should rethrow a conflict that did not return the stored item', async () => {
+      const service = new DynamoDBClientService(mockConfig, mockLogger);
+
+      const sendMock = jest
+        .fn()
+        .mockRejectedValue(
+          new ConditionalCheckFailedException({ message: 'exists', $metadata: {} }),
+        );
+      (service as any).documentClient = { send: sendMock };
+
+      await expect(service.create({ userId: 'user-123', id: 'item-456' })).rejects.toThrow(
+        'exists',
+      );
+    });
+
+    it('should rethrow other errors', async () => {
+      const service = new DynamoDBClientService(mockConfig, mockLogger);
+
+      const sendMock = jest.fn().mockRejectedValue(new Error('unavailable'));
+      (service as any).documentClient = { send: sendMock };
+
+      await expect(service.create({ userId: 'user-123', id: 'item-456' })).rejects.toThrow(
+        'unavailable',
+      );
     });
   });
 

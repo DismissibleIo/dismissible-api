@@ -106,10 +106,14 @@ export class JwtAuthHook implements IDismissibleLifecycleHook {
 
     const matchUserId = this.config.matchUserId ?? true;
     const userIdClaim = this.config.userIdClaim ?? 'sub';
-    const tokenUserId = result.payload?.[userIdClaim] as string | undefined;
+    const tokenUserId = result.payload?.[userIdClaim];
 
-    if (matchUserId && tokenUserId) {
-      if (!this.matchUserIdValue(tokenUserId, userId)) {
+    if (matchUserId) {
+      if (
+        typeof tokenUserId !== 'string' ||
+        tokenUserId.length === 0 ||
+        !this.matchUserIdValue(tokenUserId, userId)
+      ) {
         this.logger.debug('User ID mismatch', {
           userId,
           requestId: context?.requestId,
