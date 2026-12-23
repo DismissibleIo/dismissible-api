@@ -61,9 +61,12 @@ This is an extension of `NestFactory.create()`, but also wires up all our config
 ```typescript
 interface IDismissibleNestFactoryOptions {
   configPath?: string; // Path to config files
-  schema?: new () => DefaultAppConfig; // Config validation schema
+  schema?: new () => AppConfig; // Config validation schema
   logger?: Type<IDismissibleLogger>; // Custom logger implementation
   imports?: DynamicModule[]; // Additional modules to import
+  hooks?: Type<IDismissibleLifecycleHook>[]; // Additional lifecycle hooks
+  storage?: StorageType; // Overrides `storage.type` from the config file
+  cache?: CacheType; // Overrides `cache.type` from the config file
 }
 ```
 
@@ -123,11 +126,11 @@ Enable Swagger documentation by setting `DISMISSIBLE_SWAGGER_ENABLED=true` and v
 
 ### Core Settings
 
-| Variable                        | Description                                                               | Default    |
-| ------------------------------- | ------------------------------------------------------------------------- | ---------- |
-| `DISMISSIBLE_PORT`              | Port the API listens on                                                   | `3001`     |
-| `DISMISSIBLE_STORAGE_TYPE`      | Storage backend type eg. `postgres`, `dynamodb`, `memory`                 | `postgres` |
-| `DISMISSIBLE_STORAGE_RUN_SETUP` | Run database migrations on startup. Each storage type will have their own | `false`    |
+| Variable                        | Description                                                               | Default  |
+| ------------------------------- | ------------------------------------------------------------------------- | -------- |
+| `DISMISSIBLE_PORT`              | Port the API listens on                                                   | `3001`   |
+| `DISMISSIBLE_STORAGE_TYPE`      | Storage backend type eg. `postgres`, `dynamodb`, `memory`                 | `memory` |
+| `DISMISSIBLE_STORAGE_RUN_SETUP` | Run database migrations on startup. Each storage type will have their own | `false`  |
 
 ### Storage Settings
 
@@ -299,7 +302,7 @@ cors:
 
 storage:
   # postgres | dynamodb | memory
-  type: ${DISMISSIBLE_STORAGE_TYPE:-postgres}
+  type: ${DISMISSIBLE_STORAGE_TYPE:-memory}
   postgres:
     connectionString: ${DISMISSIBLE_STORAGE_POSTGRES_CONNECTION_STRING:-postgresql://postgres:postgres@localhost:5432/dismissible}
   dynamodb:
@@ -504,25 +507,21 @@ See [docs/DOCKER.md](../docs/DOCKER.md) for complete deployment instructions.
 ### PostgreSQL Setup
 
 ```bash
-# Generate Prisma client
-npm run storage:init
-
 # Run migrations (development)
-npm run prisma:migrate:dev
+npx dismissible-prisma migrate dev
 
 # Deploy migrations (production)
-npm run prisma:migrate:deploy
+npx dismissible-prisma migrate deploy
 
 # Push schema (development only)
-npm run prisma:db:push
+npx dismissible-prisma db push
 ```
 
 ### DynamoDB Setup
 
 ```bash
 # Create the DynamoDB table
-npm run storage:init
-npm run dynamodb:setup
+npx dismissible-dynamodb-setup
 ```
 
 The DynamoDB table will be created with the following schema:

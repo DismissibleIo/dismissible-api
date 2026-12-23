@@ -9,6 +9,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ID_API_SCHEMA } from '../../validation/api-param.decorators';
 import { VALIDATION_CONSTANTS } from '../../../validation/dismissible-input.dto';
 
 /**
@@ -23,7 +24,8 @@ export class BatchGetOrCreateRequestDto {
   @ApiProperty({
     description: `Array of item IDs to get or create (max ${BATCH_MAX_SIZE} items)`,
     example: ['welcome-banner-v1', 'onboarding-tip-1', 'feature-announcement'],
-    type: [String],
+    type: 'array',
+    items: ID_API_SCHEMA,
     minItems: 1,
     maxItems: BATCH_MAX_SIZE,
   })

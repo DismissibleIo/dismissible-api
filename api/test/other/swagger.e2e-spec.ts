@@ -63,5 +63,29 @@ describe('Swagger E2E', () => {
       expect(response.body.servers).toBeDefined();
       expect(Array.isArray(response.body.servers)).toBe(true);
     });
+
+    it('should document the ID limits the API enforces', async () => {
+      const response = await request(app.getHttpServer()).get('/docs-json').expect(200);
+      const idSchema = {
+        type: 'string',
+        minLength: 1,
+        maxLength: 64,
+        pattern: '^[a-zA-Z0-9_-]+$',
+      };
+
+      const idParams = Object.values<Record<string, any>>(response.body.paths)
+        .flatMap((path) => Object.values(path))
+        .flatMap((operation) => operation.parameters ?? [])
+        .filter((param) => ['userId', 'itemId'].includes(param.name));
+
+      expect(idParams).toHaveLength(7);
+      for (const param of idParams) {
+        expect(param.schema).toEqual(idSchema);
+        expect(param.description).toContain('max length: 64 characters');
+      }
+      expect(
+        response.body.components.schemas.BatchGetOrCreateRequestDto.properties.items,
+      ).toMatchObject({ type: 'array', minItems: 1, maxItems: 50, items: idSchema });
+    });
   });
 });
