@@ -1,6 +1,6 @@
 {
   "name": "@dismissible/nestjs-jwt-auth-hook",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "JWT authentication hook for Dismissible applications using OIDC well-known discovery",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -17,10 +17,10 @@
   ],
   "dependencies": {
     "@nestjs/axios": "^4.0.1",
-    "@dismissible/nestjs-hooks": "^3.1.4",
-    "@dismissible/nestjs-request": "^3.1.4",
-    "@dismissible/nestjs-logger": "^3.1.4",
-    "@dismissible/nestjs-validation": "^3.1.4",
+    "@dismissible/nestjs-hooks": "^3.1.5",
+    "@dismissible/nestjs-request": "^3.1.5",
+    "@dismissible/nestjs-logger": "^3.1.5",
+    "@dismissible/nestjs-validation": "^3.1.5",
     "jwks-rsa": "^3.2.0",
     "jsonwebtoken": "^9.0.3",
     "tslib": "^2.8.1"

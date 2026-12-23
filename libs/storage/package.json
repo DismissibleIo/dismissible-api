@@ -1,6 +1,6 @@
 {
   "name": "@dismissible/nestjs-storage",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "In-memory storage adapter for Dismissible",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -16,9 +16,9 @@
     "LICENSE.md"
   ],
   "dependencies": {
-    "@dismissible/nestjs-item": "^3.1.4",
-    "@dismissible/nestjs-logger": "^3.1.4",
-    "@dismissible/nestjs-validation": "^3.1.4",
+    "@dismissible/nestjs-item": "^3.1.5",
+    "@dismissible/nestjs-logger": "^3.1.5",
+    "@dismissible/nestjs-validation": "^3.1.5",
     "lru-cache": "^10.4.3",
     "tslib": "^2.8.1"
   },
