@@ -29,6 +29,7 @@ The `@dismissible/nestjs-api` package provides a complete NestJS module for mana
 - [Events](#events)
   - [Available Events](#available-events)
   - [Listening to Events](#listening-to-events)
+- [Webhooks](#webhooks)
 - [Custom Logger](#custom-logger)
 - [React Client Integration](#react-client-integration)
 - [API Reference](#api-reference)
@@ -178,6 +179,7 @@ export class AppModule {}
 | Option        | Type                                   | Default           | Description                                                 |
 | ------------- | -------------------------------------- | ----------------- | ----------------------------------------------------------- |
 | `storage`     | `DynamicModule \| Type<any>`           | In-memory storage | Storage module for persisting dismissible items             |
+| `webhook`     | `DynamicModule \| Type<any>`           | No webhooks       | Webhook module that events are sent to                      |
 | `logger`      | `Type<IDismissibleLogger>`             | Console logger    | Custom logger implementation                                |
 | `hooks`       | `Type<IDismissibleLifecycleHook<T>>[]` | `[]`              | Array of lifecycle hook classes                             |
 | `imports`     | `DynamicModule[]`                      | `[]`              | Additional NestJS dynamic modules to import                 |
@@ -1972,6 +1974,32 @@ Register your event handler as a provider:
 })
 export class AppModule {}
 ```
+
+## Webhooks
+
+With `DismissibleNestFactory`, set the [webhook environment variables](./CONFIGURATION.md#webhook-settings). With `DismissibleModule.forRoot()`, pass a webhook module:
+
+```typescript
+import { Module } from '@nestjs/common';
+import { DismissibleModule } from '@dismissible/nestjs-core';
+import { HttpWebhookModule } from '@dismissible/nestjs-http-webhook';
+
+@Module({
+  imports: [
+    DismissibleModule.forRoot({
+      webhook: HttpWebhookModule.forRoot({
+        url: 'https://example.com/webhooks/dismissible',
+        secret: process.env.WEBHOOK_SECRET,
+      }),
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+Pending webhooks are only flushed on shutdown if your application calls [`app.enableShutdownHooks()`](https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown). `DismissibleNestFactory` does this for you.
+
+See the [@dismissible/nestjs-http-webhook README](../libs/http-webhook/README.md) for the payload, how to verify signatures, and the retry behaviour. To deliver events another way, implement [`IDismissibleWebhook`](../libs/webhook/README.md).
 
 ## Custom Logger
 

@@ -87,6 +87,23 @@ In-memory cache uses an LRU (Least Recently Used) cache. This is suitable for si
 > [!WARNING]
 > Memory cache will be lost when the application restarts and is not shared across multiple instances. For production multi-instance deployments, use Redis cache.
 
+### Webhook Settings
+
+Webhooks send a signed `POST` request to your endpoint when items are created, retrieved, dismissed or restored. They never delay API responses.
+
+| Variable                     | Description                                                                   | Default                  |
+| ---------------------------- | ----------------------------------------------------------------------------- | ------------------------ |
+| `DISMISSIBLE_WEBHOOK_URL`    | Endpoint that events are sent to. Webhooks are off when empty                 | -                        |
+| `DISMISSIBLE_WEBHOOK_SECRET` | Key used to sign requests                                                     | _required_ if URL is set |
+| `DISMISSIBLE_WEBHOOK_EVENTS` | Events to send (comma-separated): `create`, `retrieved`, `dismiss`, `restore` | `create,dismiss,restore` |
+
+`retrieved` is not sent by default because it happens every time an existing item is read, and once per item in a batch.
+
+> [!WARNING]
+> Delivery is best-effort. Pending webhooks are held in memory, so they are lost if the process crashes.
+
+See the [@dismissible/nestjs-http-webhook README](../libs/http-webhook/README.md) for the payload, how to verify signatures, and the retry behaviour.
+
 ### Swagger
 
 When enabled, Swagger documentation is published to the path specified by `DISMISSIBLE_SWAGGER_PATH` (defaults to `/docs`). The OpenAPI schema is available at `${PATH}-json` (JSON format) and `${PATH}-yaml` (YAML format). For example:
@@ -282,6 +299,11 @@ cache:
   memory:
     maxItems: ${DISMISSIBLE_CACHE_MEMORY_MAX_ITEMS:-5000}
     ttlMs: ${DISMISSIBLE_CACHE_MEMORY_TTL_MS:-21600000}
+
+webhook:
+  url: ${DISMISSIBLE_WEBHOOK_URL:-}
+  secret: ${DISMISSIBLE_WEBHOOK_SECRET:-}
+  events: ${DISMISSIBLE_WEBHOOK_EVENTS:-create,dismiss,restore}
 
 jwtAuth:
   enabled: ${DISMISSIBLE_JWT_AUTH_ENABLED:-false}

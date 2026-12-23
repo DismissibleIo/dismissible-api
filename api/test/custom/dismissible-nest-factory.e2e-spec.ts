@@ -159,6 +159,19 @@ describe('DismissibleNestFactory', () => {
     expect(response.status).toBe(200);
   });
 
+  it('should run the shutdown hooks on SIGTERM', async () => {
+    const listeners = process.listenerCount('SIGTERM');
+
+    app = await DismissibleNestFactory.create({
+      configPath: switchConfigPath,
+      schema: CustomAppConfig,
+      logger: NullLogger,
+      storage: StorageType.MEMORY,
+    });
+
+    expect(process.listenerCount('SIGTERM')).toBe(listeners + 1);
+  });
+
   it('should reject invalid settings of the selected backend', async () => {
     process.env.DISMISSIBLE_STORAGE_TYPE = 'postgres';
 

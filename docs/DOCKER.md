@@ -17,6 +17,7 @@ Dismissible manages the state of your UI elements across sessions, so your users
   - [PostgreSQL](#postgresql)
   - [DynamoDB](#dynamodb)
   - [In-Memory](#memory)
+- [Webhooks](#webhooks)
 - [Configuration](#configuration)
 - [Docker Compose](#docker-compose)
 
@@ -236,6 +237,21 @@ docker run -p 3001:3001 \
 ```
 
 **Warning**: Memory cache will be lost when the container restarts and is not shared across multiple instances. For production multi-instance deployments, use Redis cache.
+
+---
+
+## Webhooks
+
+Send a signed `POST` request to your endpoint when items change:
+
+```bash
+docker run -p 3001:3001 \
+  -e DISMISSIBLE_WEBHOOK_URL="https://example.com/webhooks/dismissible" \
+  -e DISMISSIBLE_WEBHOOK_SECRET="a-long-random-string" \
+  dismissibleio/dismissible-api:latest
+```
+
+See the [webhook settings](./CONFIGURATION.md#webhook-settings) for all options.
 
 ---
 

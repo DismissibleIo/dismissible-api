@@ -28,6 +28,8 @@
       "@dismissible/nestjs-cache": ["libs/cache/src/index.ts"],
       "@dismissible/nestjs-memory-cache": ["libs/memory-cache/src/index.ts"],
       "@dismissible/nestjs-redis-cache": ["libs/redis-cache/src/index.ts"],
+      "@dismissible/nestjs-webhook": ["libs/webhook/src/index.ts"],
+      "@dismissible/nestjs-http-webhook": ["libs/http-webhook/src/index.ts"],
       "@dismissible/nestjs-validation": ["libs/validation/src/index.ts"]
     }
   },

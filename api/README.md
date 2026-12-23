@@ -196,6 +196,16 @@ Memory cache stores items in the application's memory. It's fast but limited to 
 
 When `DISMISSIBLE_CACHE_TYPE` is not set or empty, caching is disabled. The system uses a null cache adapter that performs no operations. This is the default behavior and requires no configuration.
 
+### Webhook Settings
+
+Webhooks send a signed `POST` request to your endpoint when items change. See [@dismissible/nestjs-http-webhook](https://www.npmjs.com/package/@dismissible/nestjs-http-webhook) for the payload, how to verify signatures, and the retry behaviour.
+
+| Variable                     | Description                                                                   | Default                  |
+| ---------------------------- | ----------------------------------------------------------------------------- | ------------------------ |
+| `DISMISSIBLE_WEBHOOK_URL`    | Endpoint that events are sent to. Webhooks are off when empty                 | -                        |
+| `DISMISSIBLE_WEBHOOK_SECRET` | Key used to sign requests                                                     | _required_ if URL is set |
+| `DISMISSIBLE_WEBHOOK_EVENTS` | Events to send (comma-separated): `create`, `retrieved`, `dismiss`, `restore` | `create,dismiss,restore` |
+
 ### Swagger
 
 When enabled, Swagger documentation is published to the path specified by `DISMISSIBLE_SWAGGER_PATH` (defaults to `/docs`). The OpenAPI schema is available at `${PATH}-json` (JSON format) and `${PATH}-yaml` (YAML format). For example:
@@ -325,6 +335,11 @@ cache:
     ttlMs: ${DISMISSIBLE_CACHE_REDIS_TTL_MS:-}
     enableReadyCheck: ${DISMISSIBLE_CACHE_REDIS_ENABLE_READY_CHECK:-}
     maxRetriesPerRequest: ${DISMISSIBLE_CACHE_REDIS_MAX_RETRIES:-}
+
+webhook:
+  url: ${DISMISSIBLE_WEBHOOK_URL:-}
+  secret: ${DISMISSIBLE_WEBHOOK_SECRET:-}
+  events: ${DISMISSIBLE_WEBHOOK_EVENTS:-create,dismiss,restore}
 
 jwtAuth:
   enabled: ${DISMISSIBLE_JWT_AUTH_ENABLED:-false}

@@ -32,6 +32,7 @@
     "@dismissible/nestjs-core": "^3.1.5",
     "@dismissible/nestjs-cache": "^3.1.5",
     "@dismissible/nestjs-hooks": "^3.1.5",
+    "@dismissible/nestjs-http-webhook": "^3.1.5",
     "@dismissible/nestjs-item": "^3.1.5",
     "@dismissible/nestjs-jwt-auth-hook": "^3.1.5",
     "@dismissible/nestjs-memory-cache": "^3.1.5",

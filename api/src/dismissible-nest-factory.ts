@@ -40,6 +40,8 @@ export class DismissibleNestFactory {
       }),
     );
     await configureApp(app);
+    // Without this, SIGTERM skips the shutdown hooks that close connections and flush webhooks
+    app.enableShutdownHooks();
 
     return new DismissibleNestApplication(app);
   }
