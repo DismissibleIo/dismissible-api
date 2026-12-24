@@ -59,7 +59,8 @@ export class HttpWebhookAdapter implements IDismissibleWebhook, OnApplicationShu
     @Inject(DISMISSIBLE_HTTP_WEBHOOK_CONFIG) private readonly config: HttpWebhookConfig,
     @Inject(DISMISSIBLE_LOGGER) private readonly logger: IDismissibleLogger,
   ) {
-    // Module options are not validated, and an empty key would produce forgeable signatures
+    // Only the API app validates this config. Options passed to `forRoot` or `forRootAsync` arrive
+    // unchecked, and an empty key still signs, so anyone could forge the signatures.
     if (!config.secret) {
       throw new Error('A webhook secret is required to sign webhook requests.');
     }
