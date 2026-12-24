@@ -32,6 +32,8 @@ This core library integrates with several lower-level packages:
 | [@dismissible/nestjs-hooks](https://www.npmjs.com/package/@dismissible/nestjs-hooks)                         | Lifecycle hook interfaces                    |
 | [@dismissible/nestjs-jwt-auth-hook](https://www.npmjs.com/package/@dismissible/nestjs-jwt-auth-hook)         | JWT authentication hook                      |
 | [@dismissible/nestjs-rate-limiter-hook](https://www.npmjs.com/package/@dismissible/nestjs-rate-limiter-hook) | Rate limiting hook                           |
+| [@dismissible/nestjs-webhook](https://www.npmjs.com/package/@dismissible/nestjs-webhook)                     | Webhook interface and base module            |
+| [@dismissible/nestjs-http-webhook](https://www.npmjs.com/package/@dismissible/nestjs-http-webhook)           | Signed HTTP webhook adapter                  |
 | [@dismissible/nestjs-logger](https://www.npmjs.com/package/@dismissible/nestjs-logger)                       | Logger interfaces and default implementation |
 | [@dismissible/nestjs-item](https://www.npmjs.com/package/@dismissible/nestjs-item)                           | Dismissible item DTOs and types              |
 | [@dismissible/react-client](https://www.npmjs.com/package/@dismissible/react-client)                         | React client for frontend integration        |
@@ -154,6 +156,9 @@ interface IDismissibleModuleOptions {
   // Custom storage module (defaults to memory storage)
   storage?: Type<any> | DynamicModule;
 
+  // Webhook module that events are sent to (defaults to no webhooks)
+  webhook?: Type<any> | DynamicModule;
+
   // Custom logger implementation
   logger?: Type<IDismissibleLogger>;
 
@@ -201,6 +206,37 @@ export class AppModule {}
 - [@dismissible/nestjs-storage](https://www.npmjs.com/package/@dismissible/nestjs-storage) - Storage interfaces and base module for implementing custom adapters
 - [@dismissible/nestjs-postgres-storage](https://www.npmjs.com/package/@dismissible/nestjs-postgres-storage) - PostgreSQL storage adapter
 - [@dismissible/nestjs-dynamodb-storage](https://www.npmjs.com/package/@dismissible/nestjs-dynamodb-storage) - DynamoDB storage adapter
+
+---
+
+### `webhook`
+
+Specifies the webhook module that events are sent to.
+
+**Default:** No webhooks
+
+```typescript
+import { Module } from '@nestjs/common';
+import { DismissibleModule } from '@dismissible/nestjs-core';
+import { HttpWebhookModule } from '@dismissible/nestjs-http-webhook';
+
+@Module({
+  imports: [
+    DismissibleModule.forRoot({
+      webhook: HttpWebhookModule.forRoot({
+        url: 'https://example.com/webhooks/dismissible',
+        secret: process.env.WEBHOOK_SECRET,
+      }),
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+**Related packages:**
+
+- [@dismissible/nestjs-webhook](https://www.npmjs.com/package/@dismissible/nestjs-webhook) - Webhook interface for implementing custom adapters
+- [@dismissible/nestjs-http-webhook](https://www.npmjs.com/package/@dismissible/nestjs-http-webhook) - Signed HTTP webhook adapter
 
 ---
 

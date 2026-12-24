@@ -19,6 +19,7 @@ import {
   RateLimiterHookConfig,
   RateLimiterHookModule,
 } from '@dismissible/nestjs-rate-limiter-hook';
+import { HttpWebhookModule } from '@dismissible/nestjs-http-webhook';
 import { plainToClass } from 'class-transformer';
 
 export type AppModuleOptions = {
@@ -91,6 +92,7 @@ export class AppModule {
           cache: DynamicCacheModule.forRootAsync({
             cache: config.cache?.type,
           }),
+          webhook: config.webhook && HttpWebhookModule.forRoot(config.webhook),
         }),
       ],
     };

@@ -112,6 +112,7 @@ The Dismissible project is jam packed with features!
   - Redis Cache
   - Hooks
   - Events
+  - Webhooks
   - Storage adapters
   - Custom loggers
   - Rate limiter

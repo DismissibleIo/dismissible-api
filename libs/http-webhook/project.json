@@ -1,0 +1,50 @@
+{
+  "name": "http-webhook",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/http-webhook/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/http-webhook",
+        "main": "libs/http-webhook/src/index.ts",
+        "tsConfig": "libs/http-webhook/tsconfig.lib.json",
+        "assets": ["libs/http-webhook/package.json", "libs/http-webhook/README.md"],
+        "generatePackageJson": true,
+        "includeNodeModules": true
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/http-webhook/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/http-webhook"],
+      "options": {
+        "jestConfig": "libs/http-webhook/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm publish --access public",
+        "cwd": "dist/libs/http-webhook"
+      }
+    },
+    "nx-release-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm publish --access public",
+        "cwd": "dist/libs/http-webhook"
+      }
+    }
+  }
+}

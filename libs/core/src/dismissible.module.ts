@@ -21,6 +21,8 @@ import { DISMISSIBLE_RESPONSE_SERVICE } from './response/response.service.interf
 import { ValidationModule } from '@dismissible/nestjs-validation';
 import { IDismissibleStorageModuleOptions, StorageModule } from '@dismissible/nestjs-storage';
 import { IDismissibleCacheModuleOptions, CacheModule } from '@dismissible/nestjs-cache';
+import { IDismissibleWebhookModuleOptions, WebhookModule } from '@dismissible/nestjs-webhook';
+import { WebhookListener } from './webhook/webhook.listener';
 import { DismissibleHelper } from './utils/dismissible.helper';
 import { DISMISSIBLE_HELPER } from './utils/dismissible.helper.interface';
 import { DismissibleItemModule } from '@dismissible/nestjs-item';
@@ -30,7 +32,8 @@ import { DismissibleItemModule } from '@dismissible/nestjs-item';
  */
 export type IDismissibleModuleOptions = IDismissibleLoggerModuleOptions &
   IDismissibleStorageModuleOptions &
-  IDismissibleCacheModuleOptions & {
+  IDismissibleCacheModuleOptions &
+  IDismissibleWebhookModuleOptions & {
     hooks?: Type<IDismissibleLifecycleHook>[];
     imports?: Array<Type<any> | DynamicModule | Promise<DynamicModule> | ForwardReference>;
     providers?: Provider[];
@@ -69,6 +72,8 @@ export class DismissibleModule {
       // Item mapper
       DismissibleItemMapper,
       { provide: DISMISSIBLE_ITEM_MAPPER, useExisting: DismissibleItemMapper },
+      // Forwards events to the webhook adapter
+      WebhookListener,
     ];
 
     if (options.hooks && options.hooks.length > 0) {
@@ -103,6 +108,7 @@ export class DismissibleModule {
         ResponseModule,
         options.storage ?? StorageModule,
         options.cache ?? CacheModule,
+        options.webhook ?? WebhookModule,
         DismissibleItemModule,
         ...(options.imports ?? []),
       ],
