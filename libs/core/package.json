@@ -1,6 +1,6 @@
 {
   "name": "@dismissible/nestjs-core",
-  "version": "3.1.5",
+  "version": "3.2.0",
   "description": "Core Dismissible state management library for NestJS applications",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -17,14 +17,14 @@
   ],
   "dependencies": {
     "@nestjs/event-emitter": "^3.0.1",
-    "@dismissible/nestjs-cache": "^3.1.5",
-    "@dismissible/nestjs-hooks": "^3.1.5",
-    "@dismissible/nestjs-item": "^3.1.5",
-    "@dismissible/nestjs-logger": "^3.1.5",
-    "@dismissible/nestjs-request": "^3.1.5",
-    "@dismissible/nestjs-storage": "^3.1.5",
-    "@dismissible/nestjs-validation": "^3.1.5",
-    "@dismissible/nestjs-webhook": "^3.1.5",
+    "@dismissible/nestjs-cache": "^3.2.0",
+    "@dismissible/nestjs-hooks": "^3.2.0",
+    "@dismissible/nestjs-item": "^3.2.0",
+    "@dismissible/nestjs-logger": "^3.2.0",
+    "@dismissible/nestjs-request": "^3.2.0",
+    "@dismissible/nestjs-storage": "^3.2.0",
+    "@dismissible/nestjs-validation": "^3.2.0",
+    "@dismissible/nestjs-webhook": "^3.2.0",
     "tslib": "^2.8.1"
   },
   "peerDependencies": {
